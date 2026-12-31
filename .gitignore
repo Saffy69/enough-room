@@ -16,3 +16,7 @@ captures/
 .env
 *.jks
 *.keystore
+
+docs/verification.md
+docs/submission.md
+deliverables/enough-room-local-handoff.zip

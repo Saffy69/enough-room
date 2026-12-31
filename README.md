@@ -2,7 +2,7 @@
 
 **A wheelchair can fit through the door and still miss dinner.** In this dining room, the chair clears the doorway and every endpoint of the route. Halfway through the maneuver, a footrest catches the sideboard. Enough Room shows where that happens and finds the smallest furniture move that meets a chosen gap.
 
-[Open the offline demo](preview/index.html) · [Watch the 44-second browser walkthrough](deliverables/enough-room-browser-walkthrough.mp4) · [Download the PICO APK](deliverables/enough-room-0.2.0-debug.apk) · [PICO test and capture guide](docs/pico-test-and-capture.md) · [Submission draft](docs/submission.md)
+[Open the offline demo](preview/index.html) · [Watch the 44-second browser walkthrough](deliverables/enough-room-browser-walkthrough.mp4) · [Download the PICO APK](deliverables/enough-room-0.2.0-debug.apk) · [PICO test and capture guide](docs/pico-test-and-capture.md)
 
 ![Offline browser demo showing a footrest striking the sideboard and a suggested 14 cm move](docs/browser-demo.png)
 
@@ -56,7 +56,7 @@ Use JDK 17, Gradle Wrapper 8.12, Android SDK Platform 35, and Android Build Tool
 ./tools/build-floor-plan.sh
 ```
 
-The native build output is `app/build/outputs/apk/debug/app-debug.apk`. The shell tools require Bash, and the preview builder also uses Python 3. The browser regression uses Playwright and Chromium. With Playwright resolvable by Node and its Chromium installed, run `node tools/test-preview.cjs`. Set `CHROME` to use an existing Chromium executable and `PREVIEW_SCREENSHOTS` to save captures. Read [the build verification record](docs/verification.md) for the checks run against the handoff.
+The native build output is `app/build/outputs/apk/debug/app-debug.apk`. The shell tools require Bash, and the preview builder also uses Python 3. The browser regression uses Playwright and Chromium. With Playwright resolvable by Node and its Chromium installed, run `node tools/test-preview.cjs`. Set `CHROME` to use an existing Chromium executable and `PREVIEW_SCREENSHOTS` to save captures.
 
 Edit `preview/source.html`, `preview/study.css`, `preview/scene.js` and `preview/controls.js`, then run `./tools/build-preview.sh`. The generated `preview/index.html` is the distribution file.
 
