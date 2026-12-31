@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Explore a wheelchair turn, see where the footrest catches, and find the smallest modeled sideboard move.">
+<title>Enough Room · Wheelchair turn study</title>
+<style>:root {
+  color-scheme: light;
+  --page:#f5f5ef; --ink:#162f2a; --green:#124e40; --muted:#576961; --line:#dce1d8;
+  --accent:#19775b; --light:#e5f3e9; --paper:#fffefa; --orange:#ad401e;
+  font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+* { box-sizing:border-box }
+body,p,h1,h2,h3 { margin:0 }
+body { background:var(--page); color:var(--ink); -webkit-font-smoothing:antialiased }
+button,input { font:inherit; color:inherit }
+button { display:inline-flex; justify-content:center; gap:8px; align-items:center; padding:9px 14px; min-height:42px; border:1px solid var(--line); background:var(--paper); cursor:pointer; border-radius:11px; font-size:.875rem; font-weight:650 }
+button:hover:enabled { background:#edf2ea; border-color:#96b7a9 }
+button:active:enabled { transform:translateY(1px) }
+button:disabled { cursor:default; opacity:.7 }
+button.primary { background:var(--green); color:white; border-color:transparent }
+button.primary:hover:enabled { background:#106650 }
+button svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round }
+:focus-visible { outline:3px solid #e37c2d; outline-offset:3px }
+.shell { width:min(92%,1320px); margin:auto }
+.top { border-bottom:1px solid var(--line); background:var(--paper) }
+.mast,.brand,.room-head,.room-meta,.row,.presets,.progress-labels { display:flex; align-items:center }
+.mast { min-height:68px; gap:12px }
+.brand { gap:10px; font-size:1.22rem; font-weight:780; letter-spacing:-.045em }
+.tag { font-size:.79rem; color:var(--muted); padding-left:18px; margin-left:6px; border-left:1px solid #c7d1ca }
+#help { margin-left:auto; border-color:transparent; background:none }
+#help:hover { text-decoration:underline }
+.intro { padding:26px 0 23px }
+h1 { font:500 clamp(2.4rem,3.85vw,3.65rem)/1.1 Georgia,"Liberation Serif",serif; letter-spacing:-.055em }
+.intro p { margin-top:7px; color:var(--muted); font-size:1.025rem }
+.workbench { display:grid; grid-template-columns:minmax(0,1.78fr) minmax(370px,1fr); gap:22px }
+.room-card,.controls,.comparison { min-width:0; background:var(--paper); border:1px solid var(--line); border-radius:21px; box-shadow:0 3px 8px #162f2a04 }
+.room-card { overflow:hidden; display:flex; flex-direction:column }
+.stage { display:flex; flex-direction:column; position:relative; flex:1; background:radial-gradient(ellipse at 51% 41%,#315a4d80,#102f29aa),radial-gradient(#6a998650 1px,transparent 1.35px) 0 0/20px 20px,#1c4238; color:#fafdf8 }
+.room-head,.room-meta,.row,.progress-labels { justify-content:space-between }
+.room-head { padding:17px 19px 0; z-index:1 }
+.views { display:flex; background:#0f3029; padding:4px; border-radius:12px }
+.stage button { min-height:36px; padding:6px 13px; color:#e4eee8; background:none; border-color:transparent; font-size:.825rem }
+.stage button:hover:enabled { background:#315c50; border-color:transparent }
+.views button[aria-pressed=true],.views button[aria-pressed=true]:hover { background:#fffdf4; color:#153b31; border-radius:8px }
+#show-sweep { border-color:#ffffff47 }
+#show-sweep[aria-pressed=true] svg { color:#b8f6cc }
+#show-sweep[aria-pressed=false] { text-decoration:line-through }
+.plan-svg { display:block; width:100%; min-height:0; position:absolute; top:48px; bottom:27px; height:calc(100% - 75px); overflow:visible; user-select:none }
+.plan-svg text { font:650 15px system-ui,sans-serif; letter-spacing:-.015em }
+#cabinet-drag { cursor:grab; touch-action:none }
+#cabinet-drag:hover { filter:brightness(1.1) }
+#cabinet-drag:active { cursor:grabbing }
+.room-meta { margin-top:auto; padding:0 23px 17px; font-size:.79rem; color:#d6e6dc; font-weight:530; pointer-events:none }
+.room-footer { display:grid; grid-template-columns:auto 1fr auto; gap:20px; align-items:center; padding:15px 20px }
+.timeline { min-width:0; display:grid }
+.progress-labels { margin-top:-4px; font-size:.745rem; color:var(--muted); font-weight:650 }
+.controls { padding:21px; display:flex; flex-direction:column; gap:17px }
+#verdict { display:flex; align-items:flex-start; gap:12px; color:var(--orange); background:#ffeadc; padding:16px; border-radius:14px }
+#verdict[data-state=clear] { background:#dff3e6; color:#12634a }
+#verdict[data-state=tight],#verdict[data-state=uncertain] { background:#fcf0cc; color:#7d5413 }
+.status-icon { background:currentColor; border-radius:50%; flex:none; display:grid; place-items:center; width:29px; height:29px }
+.status-icon svg { width:20px; stroke:white; stroke-width:2.6; stroke-linecap:round; fill:none; stroke-linejoin:round }
+h2 { font-size:1.37rem; line-height:1.25; letter-spacing:-.04em }
+#verdict p,.advice p,.comparison p,dialog p { font-size:.85rem; line-height:1.45; margin-top:4px }
+.row { font-size:.92rem; font-weight:680; gap:5px; flex-wrap:wrap }
+.hint,#offset { font-size:.78rem; color:var(--muted); font-weight:500 }
+#profile { margin-top:9px; display:flex; gap:9px }
+#profile button { flex:1; padding-inline:4px; font-size:.85rem }
+#profile svg { width:24px; height:22px }
+#profile [aria-pressed=true] { background:#e7f4ea; border:1.5px solid #267459; color:#174f3c }
+output { font-size:.92rem; color:var(--accent); font-variant-numeric:tabular-nums }
+input[type=range] { appearance:none; display:block; background:transparent; width:100%; height:32px; cursor:pointer; margin:0; min-width:0; accent-color:var(--green) }
+input::-webkit-slider-runnable-track { height:6px; border-radius:8px; background:linear-gradient(to right,var(--accent) var(--value),#dfe6df var(--value)) }
+input::-webkit-slider-thumb { appearance:none; width:18px; height:18px; border-radius:50%; border:3px solid var(--paper); box-shadow:0 0 0 1px #1a604e,0 2px 4px #153b3133; background:var(--green); margin-top:-6px }
+input::-moz-range-thumb { background:var(--green); border-radius:50% }
+input::-moz-range-track { background:#dfe6df; height:6px }
+input::-moz-range-progress { background:var(--accent); height:6px }
+.presets { gap:8px; flex-wrap:wrap }
+.presets button { font-size:.79rem; min-height:34px; padding:5px 12px; border-radius:9px }
+#offset { margin-left:auto; font-size:.735rem }
+.advice { margin-top:auto; padding:15px 16px; border-radius:14px; background:#e8f1e7 }
+h3 { font-size:1.08rem; letter-spacing:-.02em }
+.advice p { color:#425e50 }
+#apply { width:100%; margin-top:12px }
+.comparison { margin-top:20px; display:grid; grid-template-columns:1fr 2fr; padding:21px 26px; gap:22px; align-items:center }
+.comparison h2 { font-size:1.1rem }
+.comparison p,.foot { color:var(--muted) }
+#results { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px }
+.result { border-left:1px solid var(--line); padding-left:22px }
+.result strong { font-size:.875rem }
+.result small { display:block; font-size:.78rem; color:var(--muted); margin-top:2px }
+.result [data-state=blocked] { color:var(--orange) }
+.result [data-state=clear] { color:var(--accent) }
+.foot { padding:16px 0 24px; font-size:.78rem }
+dialog { color:var(--ink); width:min(90%,500px); background:var(--paper); border:none; border-radius:20px; padding:28px }
+dialog::backdrop { background:#102d27aa }
+dialog button { float:right; font-size:1.4rem; padding:4px 13px }
+ol { padding-left:22px; margin:24px 0 }
+li { margin-block:10px }
+.sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+@media(min-width:831px) and (max-height:850px) {
+  .mast { min-height:57px }
+  .intro { padding-block:15px }
+  h1 { font-size:2.55rem }
+  .intro p { margin-top:4px; font-size:.95rem }
+  .controls { gap:12px; padding:17px }
+  #verdict,.advice { padding:13px }
+}
+@media(min-width:831px) and (max-width:1050px) {
+  .shell { width:96% }
+  .workbench { gap:13px; grid-template-columns:minmax(0,1fr) 355px }
+  .room-footer { gap:10px; padding:13px }
+  button { padding-inline:10px }
+  .controls { padding:15px }
+  .plan-svg text { font-size:18px }
+  .room-head { padding-inline:12px }
+}
+@media(max-width:830px) {
+  .workbench,.comparison { grid-template-columns:1fr; gap:15px }
+  .stage { min-height:clamp(340px,72vw,570px) }
+  .comparison { padding:18px }
+  .result { border:none; padding:0 }
+  .tag { display:none }
+  .intro { padding-block:20px }
+  .intro p { font-size:.92rem }
+  .mast { gap:4px; min-height:60px }
+  .room-footer { padding:12px; gap:13px }
+  .controls { padding:16px }
+  .plan-svg text { font-size:19px }
+}
+@media(max-width:540px) {
+  .shell { width:94% }
+  .brand { font-size:1.075rem; gap:7px }
+  #help,#print { font-size:0; gap:0; padding:10px }
+  .room-head { padding:10px }
+  .stage button { padding:5px 8px; gap:5px; font-size:.76rem }
+  .stage button svg { width:15px }
+  .room-meta { font-size:.7rem; padding:0 12px 13px }
+  .room-footer { grid-template-columns:1fr 1fr; gap:7px }
+  .room-footer button { padding:8px 4px; font-size:.81rem }
+  .timeline { grid-column:span 2; grid-row:1 }
+  .plan-svg text { font-size:23px }
+  .plan-svg { top:56px; height:calc(100% - 90px) }
+  #results { grid-template-columns:1fr }
+  #verdict { padding:12px }
+  h2 { font-size:1.22rem }
+  #profile svg { width:18px }
+  #profile button { font-size:.78rem; gap:5px }
+  #offset { width:100% }
+}
+@media(pointer:coarse) { button,.presets button,input[type=range] { min-height:44px } }
+#print-chair,[hidden] { display:none }
+@media(min-width:831px) {
+  #verdict p,.advice p { min-height:2.9em }
+  .presets { flex-wrap:nowrap }
+  .presets button { flex:none }
+  #offset { text-align:right }
+  .plan-svg text { font-size:17px }
+}
+@media print {
+  #print-chair,.tag { display:inline }
+  .screen { display:none }
+  * { print-color-adjust:exact }
+  .shell { width:100% }
+  .mast { min-height:45px }
+  .workbench { grid-template-columns:1fr; gap:10px }
+  .stage { min-height:350px }
+  .room-footer,.room-head,.room-meta,button,#profile,.presets button,input[type=range] { display:none }
+  .controls { display:grid; grid-template-columns:1fr 1fr; gap:8px }
+  #verdict,.advice { grid-column:span 2 }
+  .comparison { margin-top:10px; padding:14px }
+  .plan-svg { top:0; height:100% }
+  .intro { padding:12px 0 }
+  h1 { font-size:2rem }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="shell mast">
+    <div class="brand">
+      <svg aria-hidden="true" width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" rx="11" fill="#143f38"/><path d="M10 26V17Q10 11 16 11H26M21 6l5 5-5 5" stroke="#cbf2cd" stroke-width="2.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="18" y="20" width="9" height="5" rx="1" fill="#ffa977"/></svg>
+      Enough Room
+    </div>
+    <span class="tag">Browser demo · Synthetic room</span>
+    <button id="help" aria-label="How it works" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.4 9a2.7 2.7 0 115 1.5C13.8 11.5 12 11.5 12 14M12 17h.01"/></svg>How it works</button>
+    <button id="print" aria-label="Print study" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V4h12v5M6 17H3V9h18v8h-3M6 14h12v7H6zM17 11.5h1"/></svg>Print study</button>
+  </div>
+</header>
+<main class="shell">
+  <header class="intro">
+    <h1>The turn to the table</h1>
+    <p>The wheelchair fits through the door. Will the footrest clear the sideboard?</p>
+  </header>
+  <div class="workbench">
+    <section class="room-card" aria-label="Dining room simulation">
+      <div class="stage">
+        <header class="room-head">
+          <div class="views" role="group" aria-label="Room view">
+            <button id="tabletop" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5M12 12v10"/></svg>Tabletop</button>
+            <button id="floor" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21H3V3h18v18h-8M12 3v7h9M3 12h4"/></svg>Plan</button>
+          </div>
+          <button id="show-sweep" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Chair sweep</button>
+        </header>
+        <svg class="plan-svg" viewBox="0 0 760 505" role="img" aria-labelledby="scene-title scene-description">
+          <title id="scene-title">Wheelchair route through the dining room</title>
+          <desc id="scene-description">The chair enters through the door and turns right toward the table. Drag the sideboard along its guide or use the slider.</desc>
+          <defs>
+            <linearGradient id="wood" x2=".35" y2="1"><stop stop-color="#f4d4a9"/><stop offset="1" stop-color="#d5a678"/></linearGradient>
+            <linearGradient id="oak" x2=".1" y2="1"><stop stop-color="#ffcb92"/><stop offset="1" stop-color="#ee9960"/></linearGradient>
+            <linearGradient id="ground" x2=".55" y2="1"><stop stop-color="#fff6df"/><stop offset="1" stop-color="#e2d8bf"/></linearGradient>
+            <filter id="shadow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="6"/></filter>
+            <filter id="soft" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="2"/></filter>
+          </defs>
+          <g id="fixed"></g><g id="sweep"></g><g id="route"></g><g id="furniture"></g>
+          <g id="cabinet-drag"></g>
+          <g id="chair" pointer-events="none"></g><g id="front" pointer-events="none"></g>
+          <g id="marker" pointer-events="none"></g><g id="closest" pointer-events="none"></g>
+        </svg>
+        <div class="room-meta"><span id="room-size"></span><span>Drag the sideboard ↗</span></div>
+      </div>
+      <div class="room-footer">
+        <button class="primary" type="button" id="replay">
+          <svg aria-hidden="true" viewBox="0 0 16 16"><path id="play-icon" fill="currentColor" stroke="none" d="M4 2l10 6-10 6z"/></svg>
+          <span id="replay-label">Replay turn</span>
+        </button>
+        <div class="timeline">
+          <label class="sr-only" for="progress">Route progress</label>
+          <input id="progress" type="range" min="0" max="1000" step="1" value="0">
+          <div class="progress-labels"><span id="phase"></span><span id="percent"></span></div>
+        </div>
+        <button type="button" id="inspect">Show contact</button>
+      </div>
+    </section>
+    <section class="controls" aria-label="Layout and route settings">
+      <div id="verdict" data-state="blocked" role="status" aria-atomic="true">
+        <div class="status-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><path id="status-path"/></svg></div>
+        <div><h2 id="verdict-title"></h2><p id="verdict-detail"></p></div>
+      </div>
+      <div class="setting">
+        <div class="row"><span class="screen">Example chair</span><span id="print-chair"></span><span class="hint" id="dimensions"></span></div>
+        <div id="profile" role="group" aria-label="Example chair">
+          <button id="manual" aria-pressed="true"><svg viewBox="0 0 28 24" aria-hidden="true"><circle cx="9" cy="15" r="7"/><circle cx="22" cy="20" r="2"/><path d="M3 2h3l3 13h10l3 5M7 6h8M17 10h3l3 5h3"/></svg>Manual chair</button>
+          <button id="power" aria-pressed="false"><svg viewBox="0 0 28 24" aria-hidden="true"><circle cx="10" cy="18" r="4"/><circle cx="21" cy="20" r="2"/><path d="M6 2l2 10h12l2 4h4M7 7h10V4h2M4 18v-6h4M14 17h6"/></svg>Power chair</button>
+        </div>
+      </div>
+      <div class="setting">
+        <div class="row"><label for="margin">Comfort margin</label><output id="margin-value" for="margin"></output></div>
+        <input id="margin" type="range" min="0" max="25" step="1" aria-label="Comfort margin">
+      </div>
+      <div class="setting">
+        <div class="row"><label for="slide">Sideboard move</label><output id="slide-value" for="slide">0 cm</output></div>
+        <input id="slide" type="range" min="0" step="1" value="0" aria-label="Sideboard move">
+        <div class="presets"><button id="original">Original</button><button id="example">Try 40 cm</button><span id="offset"></span></div>
+      </div>
+      <div class="advice">
+        <h3 id="plan-title"></h3>
+        <p id="plan-detail"></p>
+        <button id="apply" class="primary"><span></span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
+      </div>
+    </section>
+  </div>
+  <section class="comparison" aria-label="Layout comparison">
+    <div><h2>Same route, two chairs</h2><p id="comparison-detail"></p></div>
+    <div id="results"></div>
+  </section>
+  <p class="foot"><strong>Synthetic room.</strong> This model checks one path in 1 cm furniture steps. Verify the room, chair and maneuver before moving furniture.</p>
+</main>
+<dialog aria-labelledby="guide-title">
+  <form method="dialog"><button aria-label="Close guide">×</button></form>
+  <h2 id="guide-title">Test the turn</h2>
+  <ol>
+    <li><strong>Replay the original.</strong> The shaded sweep shows the space occupied along the route. The chair stops at the first modeled contact.</li>
+    <li><strong>Choose a gap.</strong> Set the least space you want between the chair and any modeled obstacle, including the table.</li>
+    <li><strong>Change the layout.</strong> Drag the sideboard, use the arrow keys on its slider, or replay the smallest move that meets your margin. All distances start at the original position.</li>
+    <li><strong>Check the other chair.</strong> Switch profiles without moving the furniture. Use Plan and Closest point to see the narrowest sampled gap.</li>
+  </ol>
+  <p>The model checks 73 positions with a conservative allowance for motion between samples. A tight result means the margin is unverified. This example assumes a fixed pivot and a solid table footprint. It cannot predict handling, slopes or under-table fit.</p>
+</dialog>
+<noscript>Enable JavaScript to use the room study.</noscript>
+<script>
+"use strict";
+const room = {"width":4.620,"depth":3.720,"approach":0.40,"turnEnd":0.72,"comfort":5,"demoSlide":40,"railCm":72,"railDx":0.4320,"railDy":0.5760,"route":[[1.1000,-0.5600,0.000000000000],[1.1000,1.8600,0.000000000000],[1.1000,1.8600,1.570796326795],[2.1800,1.8600,1.570796326795]],"fixtures":[["left-jamb","Left door jamb",0.000,-0.100,0.570,0.000],["right-jamb","Right door jamb",1.630,-0.100,4.620,0.000],["left-wall","Left wall",-0.100,-0.100,0.000,3.720],["right-wall","Right wall",4.620,-0.100,4.720,3.720],["back-wall","Back wall",-0.100,3.720,4.720,3.820],["table","Table",2.990,1.180,4.040,2.680]],"sideboard":["sideboard","Sideboard",1.470,2.350,2.660,2.750],"chairs":[{"label":"Manual chair","width":66,"length":99,"parts":[["base","Chair base",-0.330,-0.350,0.330,0.380],["footrest","Footrest",-0.270,0.380,0.270,0.640]],"reports":[[0,-0.071678018093,0.4331091176,1.4700000,2.4478775,"Footrest","Sideboard",1.4700000,2.4478775],[0,-0.062536413141,0.4351950669,1.4760000,2.4440582,"Footrest","Sideboard",1.4760000,2.4440582],[0,-0.054009004175,0.4372948585,1.4820000,2.4401517,"Footrest","Sideboard",1.4820000,2.4401517],[0,-0.045150901769,0.4394089995,1.4880000,2.4361562,"Footrest","Sideboard",1.4880000,2.4361562],[0,-0.036274628878,0.4415380207,1.4940000,2.4320699,"Footrest","Sideboard",1.4940000,2.4320699],[0,-0.027817032631,0.4436824781,1.5000000,2.4278908,"Footrest","Sideboard",1.5000000,2.4278908],[0,-0.018602773846,0.4458429556,1.5060000,2.4236169,"Footrest","Sideboard",1.5060000,2.4236169],[0,-0.010176762872,0.4480200663,1.5120000,2.4192459,"Footrest","Sideboard",1.5120000,2.4192459],[0,-0.001320860484,0.4502144550,1.5180000,2.4147756,"Footrest","Sideboard",1.5180000,2.4147756],[0,0.008324865545,0.6131250000,1.5240000,2.4220000,null,"Sideboard",1.5186897,2.4142553],[1,0.018320501544,0.6131250000,1.5300000,2.4300000,null,"Sideboard",1.5186897,2.4142553],[2,0.028319107304,0.6131250000,1.5360000,2.4380000,null,"Sideboard",1.5186897,2.4142553],[3,0.038318421046,0.6131250000,1.5420000,2.4460000,null,"Sideboard",1.5186897,2.4142553],[4,0.048318012708,0.6131250000,1.5480000,2.4540000,null,"Sideboard",1.5186897,2.4142553],[5,0.058317741894,0.6131250000,1.5540000,2.4620000,null,"Sideboard",1.5186897,2.4142553],[6,0.068317549143,0.6131250000,1.5600000,2.4700000,null,"Sideboard",1.5186897,2.4142553],[7,0.078317404953,0.6131250000,1.5660000,2.4780000,null,"Sideboard",1.5186897,2.4142553],[8,0.088317293027,0.6131250000,1.5720000,2.4860000,null,"Sideboard",1.5186897,2.4142553],[9,0.098317203625,0.6131250000,1.5780000,2.4940000,null,"Sideboard",1.5186897,2.4142553],[10,0.108317130569,0.6131250000,1.5840000,2.5020000,null,"Sideboard",1.5186897,2.4142553],[11,0.118317069752,0.6131250000,1.5900000,2.5100000,null,"Sideboard",1.5186897,2.4142553],[12,0.128317018337,0.6131250000,1.5960000,2.5180000,null,"Sideboard",1.5186897,2.4142553],[13,0.138316974299,0.6131250000,1.6020000,2.5260000,null,"Sideboard",1.5186897,2.4142553],[14,0.148316936157,0.6131250000,1.6080000,2.5340000,null,"Sideboard",1.5186897,2.4142553],[15,0.158316902801,0.6131250000,1.6140000,2.5420000,null,"Sideboard",1.5186897,2.4142553],[16,0.168316873383,0.6131250000,1.6200000,2.5500000,null,"Sideboard",1.5186897,2.4142553],[16,0.168945312500,1.0000000000,2.9900000,1.5900000,null,"Table",2.8200000,1.5900000],[16,0.168945312500,1.0000000000,2.9900000,1.5900000,null,"Table",2.8200000,1.5900000],[16,0.168945312500,1.0000000000,2.9900000,1.5900000,null,"Table",2.8200000,1.5900000],[16,0.168945312500,1.0000000000,2.9900000,1.5900000,null,"Table",2.8200000,1.5900000],[16,0.168945312500,1.0000000000,2.9900000,1.5900000,null,"Table",2.8200000,1.5900000],[16,0.168945312500,1.0000000000,2.9900000,1.5900000,null,"Table",2.8200000,1.5900000],[16,0.168945312500,1.0000000000,2.9900000,1.5900000,null,"Table",2.8200000,1.5900000],[16,0.168945312500,1.0000000000,2.9900000,1.5900000,null,"Table",2.8200000,1.5900000],[16,0.168945312500,1.0000000000,2.9900000,1.5900000,null,"Table",2.8200000,1.5900000],[16,0.168945312500,1.0000000000,2.9900000,1.5900000,null,"Table",2.8200000,1.5900000],[16,0.168945312500,1.0000000000,2.9900000,1.5900000,null,"Table",2.8200000,1.5900000],[16,0.168945312500,1.0000000000,2.9900000,1.5900000,null,"Table",2.8200000,1.5900000],[16,0.168945312500,1.0000000000,2.9900000,1.5900000,null,"Table",2.8200000,1.5900000],[16,0.168945312500,1.0000000000,2.9900000,1.5900000,null,"Table",2.8200000,1.5900000],[16,0.168945312500,1.0000000000,2.9900000,1.5900000,null,"Table",2.8200000,1.5900000],[16,0.168945312500,1.0000000000,2.9900000,1.5900000,null,"Table",2.8200000,1.5900000],[16,0.168945312500,1.0000000000,2.9900000,1.5900000,null,"Table",2.8200000,1.5900000],[16,0.168945312500,1.0000000000,2.9900000,1.5900000,null,"Table",2.8200000,1.5900000],[16,0.168945312500,1.0000000000,2.9900000,1.5900000,null,"Table",2.8200000,1.5900000],[16,0.168945312500,1.0000000000,2.9900000,1.5900000,null,"Table",2.8200000,1.5900000],[16,0.168945312500,1.0000000000,2.9900000,1.5900000,null,"Table",2.8200000,1.5900000],[16,0.168945312500,1.0000000000,2.9900000,1.5900000,null,"Table",2.8200000,1.5900000],[16,0.168945312500,1.0000000000,2.9900000,1.5900000,null,"Table",2.8200000,1.5900000],[16,0.168945312500,1.0000000000,2.9900000,1.5900000,null,"Table",2.8200000,1.5900000],[16,0.168945312500,1.0000000000,2.9900000,1.5900000,null,"Table",2.8200000,1.5900000],[16,0.168945312500,1.0000000000,2.9900000,1.5900000,null,"Table",2.8200000,1.5900000],[16,0.168945312500,1.0000000000,2.9900000,1.5900000,null,"Table",2.8200000,1.5900000],[16,0.168945312500,1.0000000000,2.9900000,1.5900000,null,"Table",2.8200000,1.5900000],[16,0.168945312500,1.0000000000,2.9900000,1.5900000,null,"Table",2.8200000,1.5900000],[16,0.168945312500,1.0000000000,2.9900000,1.5900000,null,"Table",2.8200000,1.5900000],[16,0.168945312500,1.0000000000,2.9900000,1.5900000,null,"Table",2.8200000,1.5900000],[16,0.168945312500,1.0000000000,2.9900000,1.5900000,null,"Table",2.8200000,1.5900000],[16,0.168945312500,1.0000000000,2.9900000,1.5900000,null,"Table",2.8200000,1.5900000],[16,0.168945312500,1.0000000000,2.9900000,1.5900000,null,"Table",2.8200000,1.5900000],[16,0.168945312500,1.0000000000,2.9900000,1.5900000,null,"Table",2.8200000,1.5900000],[16,0.168945312500,1.0000000000,2.9900000,1.5900000,null,"Table",2.8200000,1.5900000],[16,0.168945312500,1.0000000000,2.9900000,1.5900000,null,"Table",2.8200000,1.5900000],[16,0.168945312500,1.0000000000,2.9900000,1.5900000,null,"Table",2.8200000,1.5900000],[16,0.168945312500,1.0000000000,2.9900000,1.5900000,null,"Table",2.8200000,1.5900000],[16,0.168945312500,1.0000000000,2.9900000,1.5900000,null,"Table",2.8200000,1.5900000],[16,0.168945312500,1.0000000000,2.9900000,1.5900000,null,"Table",2.8200000,1.5900000],[16,0.168945312500,1.0000000000,2.9900000,1.5900000,null,"Table",2.8200000,1.5900000],[16,0.168945312500,1.0000000000,2.9900000,1.5900000,null,"Table",2.8200000,1.5900000],[16,0.168945312500,1.0000000000,2.9900000,1.5900000,null,"Table",2.8200000,1.5900000],[16,0.168945312500,1.0000000000,2.9900000,1.5900000,null,"Table",2.8200000,1.5900000],[16,0.168945312500,1.0000000000,2.9900000,1.5900000,null,"Table",2.8200000,1.5900000],[16,0.168945312500,1.0000000000,2.9900000,1.5900000,null,"Table",2.8200000,1.5900000]],"plans":[{"slide":9,"fits":true,"cm":0,"obstacle":"Sideboard"},{"slide":10,"fits":true,"cm":1,"obstacle":"Sideboard"},{"slide":11,"fits":true,"cm":2,"obstacle":"Sideboard"},{"slide":12,"fits":true,"cm":3,"obstacle":"Sideboard"},{"slide":13,"fits":true,"cm":4,"obstacle":"Sideboard"},{"slide":14,"fits":true,"cm":5,"obstacle":"Sideboard"},{"slide":15,"fits":true,"cm":6,"obstacle":"Sideboard"},{"slide":16,"fits":true,"cm":7,"obstacle":"Sideboard"},{"slide":17,"fits":true,"cm":8,"obstacle":"Sideboard"},{"slide":18,"fits":true,"cm":9,"obstacle":"Sideboard"},{"slide":19,"fits":true,"cm":10,"obstacle":"Sideboard"},{"slide":20,"fits":true,"cm":11,"obstacle":"Sideboard"},{"slide":21,"fits":true,"cm":12,"obstacle":"Sideboard"},{"slide":22,"fits":true,"cm":13,"obstacle":"Sideboard"},{"slide":23,"fits":true,"cm":14,"obstacle":"Sideboard"},{"slide":24,"fits":true,"cm":15,"obstacle":"Sideboard"},{"slide":25,"fits":true,"cm":16,"obstacle":"Sideboard"},{"slide":26,"fits":false,"cm":16,"obstacle":"Table"},{"slide":26,"fits":false,"cm":16,"obstacle":"Table"},{"slide":26,"fits":false,"cm":16,"obstacle":"Table"},{"slide":26,"fits":false,"cm":16,"obstacle":"Table"},{"slide":26,"fits":false,"cm":16,"obstacle":"Table"},{"slide":26,"fits":false,"cm":16,"obstacle":"Table"},{"slide":26,"fits":false,"cm":16,"obstacle":"Table"},{"slide":26,"fits":false,"cm":16,"obstacle":"Table"},{"slide":26,"fits":false,"cm":16,"obstacle":"Table"}]},{"label":"Power chair","width":76,"length":121,"parts":[["base","Chair base",-0.380,-0.480,0.380,0.420],["footrest","Footrest",-0.310,0.420,0.310,0.730]],"reports":[[0,-0.158484562600,0.4170673600,1.4700000,2.5614984,"Footrest","Sideboard",1.4700000,2.5614984],[0,-0.149861378222,0.4188137569,1.4760000,2.5583008,"Footrest","Sideboard",1.4760000,2.5583008],[0,-0.140676344176,0.4205682527,1.4820000,2.5550367,"Footrest","Sideboard",1.4820000,2.5550367],[0,-0.131972577521,0.4223310931,1.4880000,2.5517051,"Footrest","Sideboard",1.4880000,2.5517051],[0,-0.123259442018,0.4241025326,1.4940000,2.5483052,"Footrest","Sideboard",1.4940000,2.5483052],[0,-0.114134722669,0.4258828336,1.5000000,2.5448357,"Footrest","Sideboard",1.5000000,2.5448357],[0,-0.105619069612,0.4276722690,1.5060000,2.5412958,"Footrest","Sideboard",1.5060000,2.5412958],[0,-0.096407465165,0.4294711210,1.5120000,2.5376843,"Footrest","Sideboard",1.5120000,2.5376843],[0,-0.087873113540,0.4312796824,1.5180000,2.5340000,"Footrest","Sideboard",1.5180000,2.5340000],[0,-0.078972417314,0.4330982567,1.5240000,2.5302417,"Footrest","Sideboard",1.5240000,2.5302417],[0,-0.070179566160,0.4349271600,1.5300000,2.5264083,"Footrest","Sideboard",1.5300000,2.5264083],[0,-0.061531347838,0.4367667198,1.5360000,2.5224983,"Footrest","Sideboard",1.5360000,2.5224983],[0,-0.052538942395,0.4386172777,1.5420000,2.5185104,"Footrest","Sideboard",1.5420000,2.5185104],[0,-0.044084270300,0.4404791887,1.5480000,2.5144433,"Footrest","Sideboard",1.5480000,2.5144433],[0,-0.034951756231,0.4423528227,1.5540000,2.5102953,"Footrest","Sideboard",1.5540000,2.5102953],[0,-0.026630664915,0.4442385659,1.5600000,2.5060650,"Footrest","Sideboard",1.5600000,2.5060650],[0,-0.017418520708,0.4461368205,1.5660000,2.5017507,"Footrest","Sideboard",1.5660000,2.5017507],[0,-0.009139912718,0.4480480073,1.5720000,2.4973508,"Footrest","Sideboard",1.5720000,2.4973508],[0,-0.000072252284,0.4500000000,1.5780000,2.4940000,null,"Sideboard",1.5777219,2.4928900],[0,0.009721587069,0.4500000000,1.5840000,2.5020000,null,"Sideboard",1.5780852,2.4927990],[1,0.019707981173,0.4500000000,1.5900000,2.5100000,null,"Sideboard",1.5780852,2.4927990],[2,0.029703171317,0.4500000000,1.5960000,2.5180000,null,"Sideboard",1.5780852,2.4927990],[3,0.039700711976,0.4500000000,1.6020000,2.5260000,null,"Sideboard",1.5780852,2.4927990],[4,0.049699218568,0.4500000000,1.6080000,2.5340000,null,"Sideboard",1.5780852,2.4927990],[5,0.059698215452,0.4500000000,1.6140000,2.5420000,null,"Sideboard",1.5780852,2.4927990],[6,0.069697495232,0.4500000000,1.6200000,2.5500000,null,"Sideboard",1.5780852,2.4927990],[7,0.078945312500,1.0000000000,2.9900000,1.5500000,null,"Table",2.9100000,1.5500000],[7,0.078945312500,1.0000000000,2.9900000,1.5500000,null,"Table",2.9100000,1.5500000],[7,0.078945312500,1.0000000000,2.9900000,1.5500000,null,"Table",2.9100000,1.5500000],[7,0.078945312500,1.0000000000,2.9900000,1.5500000,null,"Table",2.9100000,1.5500000],[7,0.078945312500,1.0000000000,2.9900000,1.5500000,null,"Table",2.9100000,1.5500000],[7,0.078945312500,1.0000000000,2.9900000,1.5500000,null,"Table",2.9100000,1.5500000],[7,0.078945312500,1.0000000000,2.9900000,1.5500000,null,"Table",2.9100000,1.5500000],[7,0.078945312500,1.0000000000,2.9900000,1.5500000,null,"Table",2.9100000,1.5500000],[7,0.078945312500,1.0000000000,2.9900000,1.5500000,null,"Table",2.9100000,1.5500000],[7,0.078945312500,1.0000000000,2.9900000,1.5500000,null,"Table",2.9100000,1.5500000],[7,0.078945312500,1.0000000000,2.9900000,1.5500000,null,"Table",2.9100000,1.5500000],[7,0.078945312500,1.0000000000,2.9900000,1.5500000,null,"Table",2.9100000,1.5500000],[7,0.078945312500,1.0000000000,2.9900000,1.5500000,null,"Table",2.9100000,1.5500000],[7,0.078945312500,1.0000000000,2.9900000,1.5500000,null,"Table",2.9100000,1.5500000],[7,0.078945312500,1.0000000000,2.9900000,1.5500000,null,"Table",2.9100000,1.5500000],[7,0.078945312500,1.0000000000,2.9900000,1.5500000,null,"Table",2.9100000,1.5500000],[7,0.078945312500,1.0000000000,2.9900000,1.5500000,null,"Table",2.9100000,1.5500000],[7,0.078945312500,1.0000000000,2.9900000,1.5500000,null,"Table",2.9100000,1.5500000],[7,0.078945312500,1.0000000000,2.9900000,1.5500000,null,"Table",2.9100000,1.5500000],[7,0.078945312500,1.0000000000,2.9900000,1.5500000,null,"Table",2.9100000,1.5500000],[7,0.078945312500,1.0000000000,2.9900000,1.5500000,null,"Table",2.9100000,1.5500000],[7,0.078945312500,1.0000000000,2.9900000,1.5500000,null,"Table",2.9100000,1.5500000],[7,0.078945312500,1.0000000000,2.9900000,1.5500000,null,"Table",2.9100000,1.5500000],[7,0.078945312500,1.0000000000,2.9900000,1.5500000,null,"Table",2.9100000,1.5500000],[7,0.078945312500,1.0000000000,2.9900000,1.5500000,null,"Table",2.9100000,1.5500000],[7,0.078945312500,1.0000000000,2.9900000,1.5500000,null,"Table",2.9100000,1.5500000],[7,0.078945312500,1.0000000000,2.9900000,1.5500000,null,"Table",2.9100000,1.5500000],[7,0.078945312500,1.0000000000,2.9900000,1.5500000,null,"Table",2.9100000,1.5500000],[7,0.078945312500,1.0000000000,2.9900000,1.5500000,null,"Table",2.9100000,1.5500000],[7,0.078945312500,1.0000000000,2.9900000,1.5500000,null,"Table",2.9100000,1.5500000],[7,0.078945312500,1.0000000000,2.9900000,1.5500000,null,"Table",2.9100000,1.5500000],[7,0.078945312500,1.0000000000,2.9900000,1.5500000,null,"Table",2.9100000,1.5500000],[7,0.078945312500,1.0000000000,2.9900000,1.5500000,null,"Table",2.9100000,1.5500000],[7,0.078945312500,1.0000000000,2.9900000,1.5500000,null,"Table",2.9100000,1.5500000],[7,0.078945312500,1.0000000000,2.9900000,1.5500000,null,"Table",2.9100000,1.5500000],[7,0.078945312500,1.0000000000,2.9900000,1.5500000,null,"Table",2.9100000,1.5500000],[7,0.078945312500,1.0000000000,2.9900000,1.5500000,null,"Table",2.9100000,1.5500000],[7,0.078945312500,1.0000000000,2.9900000,1.5500000,null,"Table",2.9100000,1.5500000],[7,0.078945312500,1.0000000000,2.9900000,1.5500000,null,"Table",2.9100000,1.5500000],[7,0.078945312500,1.0000000000,2.9900000,1.5500000,null,"Table",2.9100000,1.5500000],[7,0.078945312500,1.0000000000,2.9900000,1.5500000,null,"Table",2.9100000,1.5500000],[7,0.078945312500,1.0000000000,2.9900000,1.5500000,null,"Table",2.9100000,1.5500000],[7,0.078945312500,1.0000000000,2.9900000,1.5500000,null,"Table",2.9100000,1.5500000],[7,0.078945312500,1.0000000000,2.9900000,1.5500000,null,"Table",2.9100000,1.5500000],[7,0.078945312500,1.0000000000,2.9900000,1.5500000,null,"Table",2.9100000,1.5500000],[7,0.078945312500,1.0000000000,2.9900000,1.5500000,null,"Table",2.9100000,1.5500000],[7,0.078945312500,1.0000000000,2.9900000,1.5500000,null,"Table",2.9100000,1.5500000]],"plans":[{"slide":19,"fits":true,"cm":0,"obstacle":"Sideboard"},{"slide":20,"fits":true,"cm":1,"obstacle":"Sideboard"},{"slide":21,"fits":true,"cm":2,"obstacle":"Sideboard"},{"slide":22,"fits":true,"cm":3,"obstacle":"Sideboard"},{"slide":23,"fits":true,"cm":4,"obstacle":"Sideboard"},{"slide":24,"fits":true,"cm":5,"obstacle":"Sideboard"},{"slide":25,"fits":true,"cm":6,"obstacle":"Sideboard"},{"slide":26,"fits":true,"cm":7,"obstacle":"Table"},{"slide":26,"fits":false,"cm":7,"obstacle":"Table"},{"slide":26,"fits":false,"cm":7,"obstacle":"Table"},{"slide":26,"fits":false,"cm":7,"obstacle":"Table"},{"slide":26,"fits":false,"cm":7,"obstacle":"Table"},{"slide":26,"fits":false,"cm":7,"obstacle":"Table"},{"slide":26,"fits":false,"cm":7,"obstacle":"Table"},{"slide":26,"fits":false,"cm":7,"obstacle":"Table"},{"slide":26,"fits":false,"cm":7,"obstacle":"Table"},{"slide":26,"fits":false,"cm":7,"obstacle":"Table"},{"slide":26,"fits":false,"cm":7,"obstacle":"Table"},{"slide":26,"fits":false,"cm":7,"obstacle":"Table"},{"slide":26,"fits":false,"cm":7,"obstacle":"Table"},{"slide":26,"fits":false,"cm":7,"obstacle":"Table"},{"slide":26,"fits":false,"cm":7,"obstacle":"Table"},{"slide":26,"fits":false,"cm":7,"obstacle":"Table"},{"slide":26,"fits":false,"cm":7,"obstacle":"Table"},{"slide":26,"fits":false,"cm":7,"obstacle":"Table"},{"slide":26,"fits":false,"cm":7,"obstacle":"Table"}]}]};
+const id = name => document.getElementById(name);
+const svg = document.querySelector(".plan-svg");
+const state = {chair:0, slide:0, margin:room.comfort, progress:0, playing:false, paused:false,
+  frame:0, drag:null, flat:false, sweep:true};
+const profile = () => room.chairs[state.chair];
+const report = () => profile().reports[state.slide];
+const plan = () => profile().plans[state.margin];
+const stopAt = () => report()[5] ? report()[2] : 1;
+const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
+const [start,pivot,,goal] = room.route;
+const table = room.fixtures.find(r=>r[0]==="table");
+const left = room.fixtures.find(r=>r[0]==="left-jamb")[4];
+const right = room.fixtures.find(r=>r[0]==="right-jamb")[2];
+const [, ,bx,by,bx2,by2] = room.sideboard;
+const width = bx2-bx, depth = by2-by;
+function pose(t) {
+  const k = t <= room.approach ? 0 : t <= room.turnEnd ? 1 : 2;
+  const breaks = [0,room.approach,room.turnEnd,1];
+  const v = (t-breaks[k])/(breaks[k+1]-breaks[k]);
+  return room.route[k].map((value,i)=>value+(room.route[k+1][i]-value)*v);
+}
+// Parallel projection of metre coordinates. The inverse floor transform is also
+// used for dragging so that pointer motion has the same meaning in either view.
+function floorMatrix() {
+  return new DOMMatrix(state.flat ? [100,0,0,-100,149,388] : [121,24,35,-83,34,350]);
+}
+let floor = floorMatrix();
+function project([x,y,h=0]) {
+  const p = floor.transformPoint({x,y});
+  return [p.x,p.y-(state.flat?0:h*91)];
+}
+const f = n=>Math.round(n*10)/10;
+const xy = p=>project(p).map(f).join(",");
+const poly = (ps,fill,attrs="")=>'<polygon points="'+ps.map(xy).join(" ")+'" fill="'+fill+'" '+attrs+'/>';
+const path = (ps,color,weight=1,attrs="")=>'<polyline points="'+ps.map(xy).join(" ")+'" fill="none" stroke="'+color+'" stroke-width="'+weight+'" stroke-linejoin="round" stroke-linecap="round" '+attrs+'/>';
+function corners(x,y,w,d,z=0) { return [[x,y,z],[x+w,y,z],[x+w,y+d,z],[x,y+d,z]] }
+const rect = (x,y,w,d,z,fill,attrs)=>poly(corners(x,y,w,d,z),fill,attrs);
+function dot(p,r,fill,attrs="") {
+  return '<circle cx="'+xy(p).split(",")[0]+'" cy="'+xy(p).split(",")[1]+'" r="'+r+'" fill="'+fill+'" '+attrs+'/>';
+}
+function disc(x,y,z,r,color,attrs="") {
+  return poly(Array.from({length:36},(_,i)=>[x+Math.cos(i*Math.PI/18)*r,y+Math.sin(i*Math.PI/18)*r,z]),color,attrs);
+}
+function solid(base,h,top,front,side) {
+  const cap=base.map(([x,y,z])=>[x,y,z+h]);
+  let sides="";
+  if (!state.flat) for (let i=0;i<4;i++) {
+    const j=(i+1)%4;
+    if (project(base[i])[0]<project(base[j])[0]) sides+=poly([base[i],base[j],cap[j],cap[i]],i%2?side:front);
+  }
+  return sides+poly(cap,top);
+}
+const box = (x,y,w,d,z,...args)=>solid(corners(x,y,w,d,z),...args);
+function label(point,text,dx,dy,color="#fffefa",ink="#183b32") {
+  const [x,y]=project(point);
+  const size = window.innerWidth<=540 ? 23 : window.innerWidth<=1050 ? 18 : 15;
+  const w = text.length*size*.55+22, h=size+15;
+  const cx=clamp(x+dx,w/2+3,757-w/2), cy=clamp(y+dy,h/2+3,502-h/2);
+  return `<g transform="translate(${f(cx)} ${f(cy)})" pointer-events="none">
+    <path d="M0 0 L${f(x-cx)} ${f(y-cy)}" stroke="${color}" stroke-width="2"/>
+    <rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="${h/2}" fill="${color}"/>
+    <text text-anchor="middle" dy=".34em" fill="${ink}">${text}</text></g>`;
+}
+function buildPlan() {
+  floor=floorMatrix();
+  const W=room.width,D=room.depth;
+  let ground=rect(-.12,-.22,W+.24,D+.21,0,"#071e19",'opacity=".55" filter="url(#shadow)"')
+    +box(-.1,-.1,W+.2,D+.2,-.11,.11,"url(#ground)","#aa987e","#8d816f")
+    +box(left,-1.09,right-left,1.1,-.09,.09,"#e2d6b9","#a99b83","#9b917b");
+  if (state.flat) {
+    for (let x=.5;x<W;x+=.5) ground+=path([[x,0],[x,D]],"#d4ccb7");
+    for (let y=.5;y<D;y+=.5) ground+=path([[0,y],[W,y]],"#d4ccb7");
+  } else {
+    for (let i=0;i<18;i++) {
+      const y=D*i/18;
+      ground+=rect(0,y,W,D/18,0,i%3===0?"#d0ae79":"#fff",'opacity=".13"')
+        +path([[0,y],[W,y]],"#b0976a",.7,'opacity=".33"');
+      for(let x=.4+(i*1.17)%1.55;x<W;x+=1.66) ground+=path([[x,y],[x,y+D/18]],"#b0976a",.8,'opacity=".36"');
+    }
+  }
+  const wall = ([name,,x,y,x2,y2])=>box(x,y,x2-x,y2-y,0,name.endsWith("jamb")?.16:.245,"#fffdf0","#c1bfae","#a4ae9f");
+  ground+=room.fixtures.filter(r=>["back-wall","left-wall"].includes(r[0])).map(wall).join("");
+  ground+=path([[left,0],[right,0]],"#385d50",2,'stroke-dasharray="4 5"');
+  id("fixed").innerHTML=ground;
+  id("front").innerHTML=room.fixtures.filter(r=>r[0].endsWith("jamb")||r[0]==="right-wall").map(wall).join("")
+    +label([right,-.13],Math.round((right-left)*100)+" cm door",state.flat?103:122,48,"#173d35","#f8f6e6");
+  let footprints="";
+  for (let i=0;i<=110;i++) {
+    const p=pose(i/110);
+    for(const [,,x,y,x2,y2] of profile().parts)
+      footprints+=poly(localBox(p,x,y,x2-x,y2-y),"#37a983");
+  }
+  id("sweep").innerHTML=footprints;
+  id("sweep").setAttribute("opacity",".31");
+  id("route").innerHTML=path([start,pivot,goal],"#206750",3,'stroke-dasharray="6 8"')
+    +dot(goal,9,"#18725a",'stroke="white" stroke-width="3"')+dot(goal,3,"white");
+  const [,,x,y,x2,y2]=table;
+  let dining=rect(x-.06,y-.12,x2-x+.06,y2-y+.1,0,"#473925",'opacity=".27" filter="url(#shadow)"');
+  for(const a of [x+.06,x2-.15]) for(const b of [y+.06,y2-.15])
+    dining+=box(a,b,.09,.09,0,.7,"#9b7352","#886343","#75523b");
+  dining+=box(x,y,x2-x,y2-y,.69,.1,"url(#wood)","#b17a51","#8e603d");
+  for(let i=1;i<=6;i++) dining+=path([[x+i*.15,y,.791],[x+i*.15,y2,.791]],"#b28156",.9,'opacity=".38"');
+  for(const [a,b] of [[x+.25,pivot[1]],[x2-.24,pivot[1]+.4],[x2-.24,pivot[1]-.35]]) {
+    dining+=rect(a-.18,b-.243,.36,.486,.792,"#577d6d")
+      +disc(a,b-.018,.8,.127,"#344e43")+disc(a,b,.81,.13,"#fffef3")
+      +disc(a,b,.813,.093,"#e9e2cf")+disc(a,b,.815,.08,"#f9f9ed")
+      +path([[a-.08,b-.179,.8],[a+.08,b-.179,.8]],"#f4e4ca",2.3);
+  }
+  dining+=disc(x+.31,y2-.23,.80,.117,"#856741")+disc(x+.31,y2-.23,.83,.12,"#f8f4da");
+  for (const [u,v,c] of [[.27,.20,"#ec7643"],[.36,.24,"#a3b54e"],[.29,.28,"#efac36"]])
+    dining+=dot([x+u,y2-v,.85],5.3,c);
+  id("furniture").innerHTML=dining;
+  id("front").insertAdjacentHTML("beforeend",label([x2-.01,pivot[1],.8],"Table",state.flat?105:51,-18,"#fffdf3"));
+}
+function cabinet() {
+  const x=bx+room.railDx*state.slide/room.railCm, y=by+room.railDy*state.slide/room.railCm;
+  const z=.82, mid=x+width/2, edge=y+depth;
+  let shape=path([[bx+width/2,by+depth/2],[bx+width/2+room.railDx,by+depth/2+room.railDy]],"#a8562f",3,'stroke-dasharray="4 5"')
+    +rect(x-.05,y-.12,width+.07,depth+.1,0,"#4d301a",'filter="url(#shadow)" opacity=".32"')
+    +box(x+.035,y+.02,width-.07,depth-.05,0,.09,"#a26a41","#805235","#71452a")
+    +box(x,y,width,depth,.09,.69,"#f8bb80","#ca7846","#a85b36");
+  if(!state.flat) for(let i=0;i<3;i++) {
+    const a=x+i*width/3;
+    shape+=poly([[a+.013,y,.117],[a+width/3-.013,y,.117],[a+width/3-.013,y,.746],[a+.013,y,.746]],i===1?"#e3935b":"#e99b64")
+      +path([[a+.14,y,.649],[a+.25,y,.649]],"#704329",3.6);
+  }
+  shape+=box(x,y,width,depth,.78,.04,"url(#oak)","#f6b678","#b57042");
+  if (!state.flat) {
+    shape+=box(x+.68,y+.09,.265,.19,z,.048,"#2e695c","#214638","#1b4839")
+      +box(x+.69,y+.10,.24,.18,z+.05,.042,"#f9e5bf","#e8d2ac","#e4c498");
+    const pot=[x+.185,y+.19,z];
+    shape+=disc(...pot,.12,"#9c643a")+disc(pot[0],pot[1],z+.08,.105,"#f3e4c7");
+    for(let i=0;i<12;i++) {
+      const a=i*2.4,r=.10+i*.006;
+      shape+=poly([[pot[0],pot[1],1],[pot[0]+Math.cos(a)*r,pot[1]+Math.sin(a)*r,1.06+i%3*.05],
+        [pot[0]+Math.cos(a+.86)*.075,pot[1]+Math.sin(a+.86)*.075,.91]],["#21644b","#3f8956","#77a553"][i%3]);
+    }
+  }
+  const anchor=[mid,edge,z];
+  shape+=label(anchor,"Sideboard",state.flat?47:61,-31,"#ffddb2","#58331d");
+  id("cabinet-drag").innerHTML=shape;
+}
+function local(p,x,y,h=0) {
+  const c=Math.cos(p[2]),s=Math.sin(p[2]);
+  return [p[0]+x*c+y*s,p[1]-x*s+y*c,h];
+}
+function localBox(p,x,y,w,d,h=0) { return corners(x,y,w,d,h).map(pt=>local(p,...pt)) }
+function chairAt(p,hit) {
+  const [base,toe]=profile().parts, [,,a,b,c,d]=base;
+  const piece=(x,y,w,l,h,height,top,face,side)=>solid(localBox(p,x,y,w,l,h),height,top,face,side);
+  const dark="#132f2a", frame="#36554e", seat="#267a62", rim="#98b8aa";
+  let chair=poly(localBox(p,a-.02,b-.08,c-a+.05,d-b+.18),"#19362a",'opacity=".36" filter="url(#shadow)"');
+  const wheel=(side,r,y)=>{
+    const x=side*(c-.04), at=(i,scale=1,off=.045)=>local(p,x+side*off,y+Math.cos(i)*r*scale,r+Math.sin(i)*r*scale);
+    if(state.flat) return piece(x-.04,y-r,.08,2*r,0,0,dark);
+    const ring=(scale,off)=>Array.from({length:36},(_,i)=>at(i*Math.PI/18,scale,off));
+    let result=poly(ring(1,-.04),dark)+poly(ring(1,.04),dark)
+      +poly(ring(.82,.045),rim)+poly(ring(.72,.045),frame);
+    if (r>.15) for(let i=0;i<10;i++) result+=path([at(0,0),at(i*Math.PI/5,.73)],rim,1.1);
+    return result+dot(at(0,0),r*20,"#d8e4c7");
+  };
+  const r=state.chair ? .19 : .28;
+  const frontSide=project(local(p,1,0))[1]>project(local(p,0,0))[1]?1:-1;
+  const wheels=side=>wheel(side,r,b+r)+wheel(side,.078,d-.083);
+  chair+=wheels(-frontSide)
+    +piece(a+.08,b+.05,c-a-.16,d-b-.1,.145,.22,frame,dark,dark)
+    +piece(toe[2],toe[3],toe[4]-toe[2],toe[5]-toe[3],.12,.038,hit?"#f15a32":"#427566",dark,dark)
+    +path([local(p,toe[2],toe[5],.16),local(p,toe[4],toe[5],.16)],hit?"#ffcc9b":"#cdf4d9",2.5)
+    +piece(a+.085,b+.085,c-a-.17,.54,.39,.1,"#409877",seat,"#174f42");
+  for(const x of [a+.09,c-.135]) {
+    chair+=piece(x,b+.135,.045,.31,.5,.13,frame,dark,dark)
+      +piece(x-.01,b+.11,.065,.39,.63,.04,dark,dark,dark);
+  }
+  chair+=piece(a+.08,b+.05,c-a-.16,.075,.43,.45,"#60b499","#22634e",seat);
+  if(!state.flat) {
+    chair+=path([local(p,a+.1,b+.05,.77),local(p,c-.1,b+.05,.77)],"#469077",1.6);
+    if(!state.chair) for(const x of [a+.10,c-.10]) {
+      chair+=path([local(p,x,b+.05,.53),local(p,x,b+.05,.91),local(p,x,b,.91)],"#183e35",4);
+    }
+  }
+  chair+=wheels(frontSide);
+  return chair;
+}
+function renderPose() {
+  const r=report(), t=state.progress, contact=r[5]&&t>=r[2]-1e-6;
+  const closest=!r[5]&&Math.abs(t-r[2])<1e-6;
+  const p=[r[3],r[4],.16], q=[r[7],r[8],.16];
+  id("chair").innerHTML=chairAt(pose(t),contact);
+  id("marker").setAttribute("visibility",contact?"visible":"hidden");
+  id("closest").setAttribute("visibility",closest?"visible":"hidden");
+  if(contact) id("marker").innerHTML=label(p,"Contact",-76,-71,"#be421e","#fff")
+    +dot(p,18,"#ed562f",'opacity=".28"')+dot(p,10,"#de4724",'stroke="#fff6df" stroke-width="3"')+dot(p,3,"white");
+  if(closest) id("closest").innerHTML=label(p,r[1]<=1e-9?"Uncertain":r[0]?"≥ "+r[0]+" cm":"Sub-cm gap",r[6]==="Table"?-20:-90,-85,"#104c40","#fff")
+    +path([p,q],"#145648",6)+path([p,q],"#ccffac",3)+dot(p,4,"#114238")+dot(q,4,"#114238");
+}
+
+function verdict(r) {
+  if(r[5]) return {state:"blocked",title:"Blocked at the turn",mini:"Blocked",
+    detail:"The "+r[5].toLowerCase()+" hits the "+r[6].toLowerCase()+" at "+(100*r[2]).toFixed(1)+"% of the route."};
+  if(r[1]<=1e-9) return {state:"uncertain",title:"Too close to confirm",mini:"Uncertain",detail:"The model cannot verify a gap along the whole route."};
+  const cm=r[0]?"At least "+r[0]+" cm":"Positive gap";
+  if(r[1]+1e-9<state.margin/100) return {state:"tight",title:"Below your margin",mini:cm,detail:cm+" verified. Your target is "+state.margin+" cm."};
+  return {state:"clear",title:"The turn clears",mini:cm,detail:cm+" along the route. Closest to the "+r[6].toLowerCase()+"."};
+}
+function write(name,value) {
+  const el=id(name);
+  if(el.textContent!==value) el.textContent=value;
+}
+function range(name,value,label) {
+  const el=id(name);
+  el.value=value;
+  el.style.setProperty("--value",(100*value/el.max)+"%");
+  el.setAttribute("aria-valuetext",label);
+}
+function offsets(n) {
+  return +(n*room.railDx*100/room.railCm).toFixed(1)+" cm right · "+ +(n*room.railDy*100/room.railCm).toFixed(1)+" cm inward";
+}
+function settings() {
+  const r=report(), result=verdict(r), target=plan();
+  id("verdict").dataset.state=result.state;
+  id("status-path").setAttribute("d",result.state==="blocked"?"M6 6l12 12M18 6 6 18":result.state==="clear"?"M4 12l5 5L20 6":"M12 5v9m0 5h.01");
+  write("verdict-title",result.title);
+  write("verdict-detail",result.detail);
+  write("print-chair",profile().label);
+  write("dimensions",profile().width+" × "+profile().length+" cm");
+  write("margin-value",state.margin+" cm");
+  write("slide-value",state.slide+" cm");
+  write("offset",state.slide?offsets(state.slide):"0–"+room.railCm+" cm");
+  range("slide",state.slide,state.slide+" centimeters from original");
+  range("margin",state.margin,state.margin+" centimeter comfort margin");
+  id("original").disabled=!state.slide;
+  id("example").disabled=state.slide===room.demoSlide;
+  id("manual").setAttribute("aria-pressed",state.chair===0);
+  id("power").setAttribute("aria-pressed",state.chair===1);
+  write("inspect",r[5]?"Show contact":"Closest point");
+  write("plan-title",target.fits?"Smallest move · "+target.slide+" cm":"No move meets "+state.margin+" cm");
+  write("plan-detail",target.fits?offsets(target.slide)+" from the original position.":
+    target.slide<0?"No verified gap along this guide.":"The "+target.obstacle.toLowerCase()+" limits the best verified gap to "+target.cm+" cm. Moving the sideboard farther won’t help.");
+  id("apply").hidden=target.slide<0;
+  id("apply").querySelector("span").textContent=target.fits?"Replay at "+target.slide+" cm":"Inspect best gap";
+  write("comparison-detail","Sideboard at "+state.slide+" cm · "+state.margin+" cm margin");
+  id("results").innerHTML=room.chairs.map((chair,i)=>{
+    const v=verdict(chair.reports[state.slide]), p=chair.plans[state.margin];
+    return `<div class="result"><strong>${chair.label} · <span data-state="${v.state}" ${i===state.chair?'id="current"':''}>${v.mini}</span></strong>
+      <small>${v.state==="tight"?"Below margin · ":""}${p.fits?"Smallest move "+p.slide+" cm":"No move meets this margin"}</small></div>`;
+  }).join("");
+  cabinet();
+}
+function playback() {
+  const t=state.progress;
+  renderPose();
+  const phase = report()[5]&&t>=stopAt()-1e-6?"First contact":t===1?"At the table":t<=room.approach?"Approach":t<=room.turnEnd?"Right turn":"To the table";
+  range("progress",Math.round(t*1000),phase+", "+Math.round(t*100)+" percent of route");
+  write("phase",phase);
+  write("percent",Math.round(t*100)+"%");
+  write("replay-label",state.playing?"Pause":state.paused?"Resume":"Replay turn");
+  id("play-icon").setAttribute("d",state.playing?"M4 3h3v10H4zM9 3h3v10H9z":"M4 2l10 6-10 6z");
+}
+function pause(resumable=false) {
+  cancelAnimationFrame(state.frame);
+  state.frame=0;
+  state.playing=false;
+  state.paused=resumable;
+}
+function inspect() {
+  pause();
+  state.progress=report()[2];
+  playback();
+}
+function replay() {
+  if(state.playing) { pause(true); playback(); return }
+  const from=state.paused?state.progress:0;
+  pause();
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    state.progress=stopAt(); playback(); return;
+  }
+  state.progress=from; state.playing=true;
+  const startTime=performance.now(), limit=stopAt();
+  function tick(time) {
+    state.progress=clamp(from+(time-startTime)/6200,from,limit);
+    if(state.progress>=limit) pause();
+    else state.frame=requestAnimationFrame(tick);
+    playback();
+  }
+  playback(); state.frame=requestAnimationFrame(tick);
+}
+function move(value) {
+  const next=clamp(Math.round(value),0,room.railCm);
+  if(next===state.slide) return;
+  pause(); state.slide=next; state.progress=report()[2];
+  settings(); playback();
+}
+function localPointer(event) {
+  return new DOMPoint(event.clientX,event.clientY).matrixTransform(svg.getScreenCTM().inverse()).matrixTransform(floor.inverse());
+}
+const handle=id("cabinet-drag");
+handle.addEventListener("pointerdown",event=>{
+  if(event.button!==0||state.drag) return;
+  event.preventDefault();
+  state.drag={pointer:event.pointerId,from:localPointer(event),slide:state.slide,transform:svg.getScreenCTM().inverse()};
+  handle.setPointerCapture(event.pointerId);
+});
+handle.addEventListener("pointermove",event=>{
+  if(event.pointerId!==state.drag?.pointer) return;
+  const {from,slide,transform}=state.drag;
+  const to=new DOMPoint(event.clientX,event.clientY).matrixTransform(transform).matrixTransform(floor.inverse());
+  const moved=((to.x-from.x)*room.railDx+(to.y-from.y)*room.railDy)/(room.railCm/100);
+  move(slide+100*moved);
+});
+for(const name of ["pointerup","pointercancel","lostpointercapture"]) {
+  handle.addEventListener(name,event=>{if(event.pointerId===state.drag?.pointer) state.drag=null});
+}
+function view(flat) {
+  state.flat=flat;
+  id("tabletop").setAttribute("aria-pressed",!flat);
+  id("floor").setAttribute("aria-pressed",flat);
+  write("room-size",room.width.toFixed(2)+" × "+room.depth.toFixed(2)+" m"+(flat?" · 50 cm grid":""));
+  buildPlan(); cabinet(); playback();
+}
+for(const [index,name] of ["manual","power"].entries()) id(name).onclick=()=>{
+  if(state.chair===index) return;
+  state.chair=index;
+  buildPlan(); settings(); inspect();
+};
+id("slide").oninput=event=>move(event.target.valueAsNumber);
+id("margin").oninput=event=>{ state.margin=event.target.valueAsNumber; settings() };
+id("progress").oninput=event=>{
+  state.progress=clamp(event.target.valueAsNumber/1000,0,stopAt());
+  pause(state.progress>0&&state.progress<stopAt()); playback();
+};
+id("apply").onclick=()=>{
+  const target=plan();
+  if(target.slide<0) return;
+  pause(); move(target.slide);
+  if(target.fits) replay(); else inspect();
+  if(window.innerWidth<=830) svg.scrollIntoView({block:"center"});
+};
+id("tabletop").onclick=()=>view(false);
+id("floor").onclick=()=>view(true);
+id("show-sweep").onclick=()=>{
+  state.sweep=!state.sweep;
+  id("sweep").style.display=state.sweep?"":"none";
+  id("show-sweep").setAttribute("aria-pressed",state.sweep);
+};
+id("example").onclick=()=>move(room.demoSlide);
+id("original").onclick=()=>move(0);
+id("inspect").onclick=inspect;
+id("replay").onclick=replay;
+id("help").onclick=()=>{
+  if(state.playing) { pause(true); playback() }
+  document.querySelector("dialog").showModal();
+};
+id("print").onclick=()=>window.print();
+window.addEventListener("beforeprint",()=>{ if(state.playing){pause(true);playback()} });
+window.addEventListener("resize",()=>view(state.flat));
+id("slide").max=room.railCm;
+view(false); settings(); inspect();
+
+</script>
+</body>
+</html>
