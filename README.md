@@ -10,7 +10,7 @@
 
 Open `preview/index.html` directly in a browser after downloading it. Everything runs locally. On a compatible PICO runtime, open **Enough Room**, then **Open room**. The spatial stage starts at tabletop scale.
 
-1. Choose **Manual**, **Original** and a **5 cm** comfort margin. **Replay turn** stops at the footrest contact. Switch between full scale and tabletop on PICO, or between tabletop and plan in the browser.
+1. Choose **Manual**, **Original** and a **5 cm** comfort margin. **Replay turn** halts at the footrest contact. Switch between full scale and tabletop on PICO, or between tabletop and plan in the browser.
 2. On PICO, tap the mint check above the suggested sideboard position. The **Replay at 14 cm** button does the same thing on either platform. The chair reaches the table.
 3. Switch to **Power**. Leave the furniture where it is. The longer footrest now hits the sideboard. Try dragging the sideboard, then choose **Replay at 24 cm**. Both example chairs now meet the 5 cm margin.
 4. Raise the margin to **8 cm** for the power chair. **Inspect best gap** shows why more sideboard movement cannot verify that request. The table now limits the gap. Use **Original** to restore the furniture.
